@@ -5,6 +5,14 @@ module alu(
     output zero            
 );
 
+
+module alu(
+    input  [31:0] a, b,
+    input  [3:0]  alu_op,
+    output reg [31:0] result,
+    output zero
+);
+
  always @(*) begin
     case(alu_op)
     4'b0000: result = a + b;
@@ -16,9 +24,13 @@ module alu(
     4'b0110: result = a >> b[4:0];
     4'b0111: result = $signed(a) >>> b[4:0];
     4'b1000: result = $signed(a) < $signed(b);
-    4'b1001: result = a<b;
-            default: result = 32'b0;   // avoids a latch
-        endcase
-    end
-    assign zero = (result == 32'b0);
-endmodule    
+    4'b1001: result = a < b;
+    4'b1010: result = b;             // COPYB (LUI)
+
+    default: result = 32'b0;
+    endcase
+ end
+
+ assign zero = (result == 32'b0);
+
+endmodule
