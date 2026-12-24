@@ -1,4 +1,4 @@
-module cpu(input clk, reset);
+module cpu_single(input clk, reset);
 
     wire [31:0] pc_now, pc_plus4, pc_target, next_pc;
     wire [31:0] instr, imm, rd1, rd2, alu_b, alu_result, dmem_rd, wb_data;
