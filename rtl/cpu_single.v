@@ -1,4 +1,8 @@
-module cpu_single(input clk, reset);
+// single-cycle version, kept as a simple reference
+// supports only add/sub/logic ops, addi, lw/sw, beq/bne, jal and lui
+module cpu_single (
+    input clk, reset
+);
 
     wire [31:0] pc_now, pc_plus4, pc_target, next_pc;
     wire [31:0] instr, imm, rd1, rd2, alu_b, alu_result, dmem_rd, wb_data;
@@ -17,8 +21,8 @@ module cpu_single(input clk, reset);
     assign pc_target   = pc_now + imm;
     assign take_branch = branch & (funct3[0] ? ~zero : zero);
     assign next_pc     = (jump | take_branch) ? pc_target : pc_plus4;
-    assign alu_b   = alu_src ? imm : rd2;
-    assign wb_data = jump ? pc_plus4 : (mem_to_reg ? dmem_rd : alu_result);
+    assign alu_b       = alu_src ? imm : rd2;
+    assign wb_data     = jump ? pc_plus4 : (mem_to_reg ? dmem_rd : alu_result);
 
     pc      u_pc      (.clk(clk), .reset(reset), .next_pc(next_pc), .pc(pc_now));
     imem    u_imem    (.addr(pc_now), .instr(instr));
@@ -37,6 +41,6 @@ module cpu_single(input clk, reset);
                        .result(alu_result), .zero(zero));
 
     dmem    u_dmem    (.clk(clk), .we(mem_write & ~reset), .addr(alu_result),
-                       .wd(rd2), .rd(dmem_rd));
+                       .wd(rd2), .funct3(funct3), .rd(dmem_rd));
 
 endmodule

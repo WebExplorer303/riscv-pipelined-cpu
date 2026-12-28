@@ -1,0 +1,10 @@
+# simulator output
+sim
+build/
+*.out
+*.vcd
+
+# editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
