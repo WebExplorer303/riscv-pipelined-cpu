@@ -10,7 +10,6 @@ module control(
 
     always @(*) begin
 
-        // Defaults
         reg_write = 0;
         alu_src = 0;
         mem_write = 0;
@@ -66,17 +65,27 @@ module control(
                 alu_op = 4'b0001;
             end
 
-            // LUI
             7'b0110111: begin
                 reg_write = 1;
                 alu_src = 1;
                 alu_op = 4'b1010;
             end
+            7'b0010111: begin  // AUIPC
+    reg_write = 1;
+    alu_src = 1;
+    alu_op = 4'b0000;
+end
 
-            // JAL
+
             7'b1101111: begin
                 reg_write = 1;
                 jump = 1;
+            end
+
+            7'b1100111: begin  
+            reg_write = 1;
+            jump = 1;
+        alu_src = 1;
             end
 
             default: ;
