@@ -1,5 +1,3 @@
-// single-cycle version, kept as a simple reference
-// supports only add/sub/logic ops, addi, lw/sw, beq/bne, jal and lui
 module cpu_single (
     input clk, reset
 );

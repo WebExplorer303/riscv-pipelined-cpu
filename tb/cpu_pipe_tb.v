@@ -1,6 +1,3 @@
-// testbench for the pipelined cpu
-// each test loads a hex program, runs it for a fixed number of cycles
-// and then checks registers and memory
 module cpu_pipe_tb;
 
     reg clk = 0, reset = 1;
@@ -11,7 +8,6 @@ module cpu_pipe_tb;
     integer i, fails = 0;
     integer stall_count = 0;
 
-    // zero the register file and data memory
     task clear_state;
         begin
             for (i = 0; i < 32;  i = i + 1) dut.u_regfile.regs[i] = 32'b0;
@@ -32,7 +28,6 @@ module cpu_pipe_tb;
         end
     endtask
 
-    // release reset and run for a number of clock cycles
     task run_cycles(input integer cycles);
         begin
             reset = 0;
@@ -71,7 +66,6 @@ module cpu_pipe_tb;
         end
     endtask
 
-    // count the cycles where the pipeline stalls
     always @(posedge clk) begin
         if (!reset && dut.stall)
             stall_count = stall_count + 1;

@@ -1,5 +1,3 @@
-// word access tests for dmem (funct3 = 010 means sw/lw)
-// byte and halfword accesses are covered by the narrow load/store test in cpu_pipe_tb
 module dmem_tb;
 
     reg         clk = 0;
