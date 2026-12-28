@@ -1,4 +1,3 @@
-// testbench for the single-cycle cpu
 module cpu_single_tb;
 
     reg clk = 0, reset = 1;
@@ -8,7 +7,6 @@ module cpu_single_tb;
 
     integer i, fails = 0;
 
-    // zero the register file and data memory
     task clear_state;
         begin
             for (i = 0; i < 32;  i = i + 1) dut.u_regfile.regs[i] = 32'b0;

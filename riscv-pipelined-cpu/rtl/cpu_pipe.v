@@ -1,5 +1,3 @@
-// 5-stage pipelined RV32I core: IF, ID, EX, MEM, WB
-// signal prefixes show which stage a signal belongs to (if_, id_, ex_, mem_, wb_)
 module cpu_pipe (
     input clk, reset
 );
@@ -9,9 +7,7 @@ module cpu_pipe (
     wire        redirect;
     wire [31:0] ex_src_a, ex_src_b, wb_data;
 
-    // ---------------------------------------------------------------
     // IF stage
-    // ---------------------------------------------------------------
     wire [31:0] if_pc, if_instr, if_pc_plus4, next_pc;
 
     assign if_pc_plus4 = if_pc + 4;
@@ -19,9 +15,7 @@ module cpu_pipe (
     pc   u_pc   (.clk(clk), .reset(reset), .next_pc(next_pc), .pc(if_pc));
     imem u_imem (.addr(if_pc), .instr(if_instr));
 
-    // ---------------------------------------------------------------
     // IF/ID register
-    // ---------------------------------------------------------------
     reg [31:0] id_instr, id_pc;
 
     always @(posedge clk) begin
@@ -36,9 +30,7 @@ module cpu_pipe (
         // on a stall the register keeps its value
     end
 
-    // ---------------------------------------------------------------
     // ID stage
-    // ---------------------------------------------------------------
     wire [6:0] id_opcode = id_instr[6:0];
     wire [4:0] id_rd     = id_instr[11:7];
     wire [2:0] id_funct3 = id_instr[14:12];
@@ -75,9 +67,7 @@ module cpu_pipe (
 
     imm_gen u_imm_gen (.instr(id_instr), .imm(id_imm));
 
-    // ---------------------------------------------------------------
     // ID/EX register
-    // ---------------------------------------------------------------
     reg [31:0] ex_pc, ex_rd1, ex_rd2, ex_imm;
     reg [4:0]  ex_rd, ex_rs1, ex_rs2;
     reg [2:0]  ex_funct3;
@@ -135,9 +125,7 @@ module cpu_pipe (
         end
     end
 
-    // ---------------------------------------------------------------
     // EX stage
-    // ---------------------------------------------------------------
     wire [31:0] ex_alu_b, ex_alu_result, ex_pc_plus4, ex_pc_target, ex_result;
     wire        ex_zero, ex_branch_condition, ex_take_branch;
 
@@ -171,9 +159,7 @@ module cpu_pipe (
     // jal and jalr write pc + 4 into rd
     assign ex_result = ex_jump ? ex_pc_plus4 : ex_alu_result;
 
-    // ---------------------------------------------------------------
     // EX/MEM register
-    // ---------------------------------------------------------------
     reg [31:0] mem_result;
     reg [31:0] mem_write_data;
     reg [4:0]  mem_rd;
@@ -202,9 +188,7 @@ module cpu_pipe (
         end
     end
 
-    // ---------------------------------------------------------------
     // MEM stage
-    // ---------------------------------------------------------------
     wire [31:0] mem_read_data;
 
     dmem u_dmem (.clk(clk),
@@ -214,9 +198,7 @@ module cpu_pipe (
                  .funct3(mem_funct3),
                  .rd(mem_read_data));
 
-    // ---------------------------------------------------------------
     // MEM/WB register
-    // ---------------------------------------------------------------
     reg [31:0] wb_result;
     reg [31:0] wb_read_data;
     reg [4:0]  wb_rd;
@@ -239,9 +221,7 @@ module cpu_pipe (
         end
     end
 
-    // ---------------------------------------------------------------
     // WB stage
-    // ---------------------------------------------------------------
     assign wb_data = wb_mem_to_reg ? wb_read_data : wb_result;
 
     regfile u_regfile (.clk(clk), .we(wb_reg_write & ~reset),
@@ -249,9 +229,7 @@ module cpu_pipe (
                        .rd(wb_rd), .wd(wb_data),
                        .rd1(id_rf_rd1), .rd2(id_rf_rd2));
 
-    // ---------------------------------------------------------------
     // bypassing and forwarding
-    // ---------------------------------------------------------------
 
     // write-back to decode bypass: the regfile writes on the clock edge,
     // so an instruction in ID would otherwise read the old value
@@ -268,9 +246,7 @@ module cpu_pipe (
     assign ex_src_a = (fwd_a == 2'b10) ? mem_result : (fwd_a == 2'b01) ? wb_data : ex_rd1;
     assign ex_src_b = (fwd_b == 2'b10) ? mem_result : (fwd_b == 2'b01) ? wb_data : ex_rd2;
 
-    // ---------------------------------------------------------------
     // next pc: taken branch or jump, then stall, then normal pc + 4
-    // ---------------------------------------------------------------
     assign redirect = ex_take_branch | ex_jump;
 
     assign next_pc = redirect ? ex_pc_target :
